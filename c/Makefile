@@ -37,6 +37,8 @@ pst_LDLIBS += $(call module_flags,pst,--libs)
 
 kv_CFLAGS += $(shell $(PKG_CONFIG) --cflags libedit 2>/dev/null)
 kv_LDLIBS += $(if $(call have,libedit),$(shell $(PKG_CONFIG) --libs libedit),-ledit)
+pi_ARCH ?= -march=native
+pi_CFLAGS += -std=c11 -O3 $(pi_ARCH) $(if $(filter-out Windows,$(SYSTEM)),-pthread)
 im_CFLAGS += -std=c11 -Iimtools/im/src
 im_SOURCES := $(filter-out %/imageio.c %/wic.c %/x11.c %/wayland.c %/win32.c,$(call sources,imtools/im))
 $(eval $(call optional,im,HAVE_TURBOJPEG,libturbojpeg))
@@ -246,6 +248,12 @@ $(foreach d,$(DIRS),$(foreach f,$(wildcard $d/completions/*.ps1),$(eval $(call d
 
 # The clock historically rebuilds when selecting a different backend.
 clock/clock$(EXEEXT): check-clock
+
+.PHONY: check-pi
+check-pi: pi
+	@p=$$(./pi/pi$(EXEEXT) 50) && test "$$p" = 3.14159265358979323846264338327950288419716939937510
+	./pi/pi$(EXEEXT) 1M --verify > /dev/null
+
 imtools: im pst pstray
 run-pstray: im pst
 clean-imtools: clean-im clean-pst clean-pstray
@@ -274,6 +282,7 @@ uninstall-app install-desktop uninstall-desktop:
 help:
 	@printf '%s\n' 'Run from c/: make [-j] [TOOLS="im pst"] [SKIP=kv]' \
 	  'make NAME | run-NAME ARGS="..." | clean-NAME' \
+	  'make check-pi' \
 	  'make install | uninstall [PREFIX="$$HOME/.local"] [DESTDIR=/stage]' \
 	  'make install-NAME | uninstall-NAME; make list' \
 	  'make imtools | run-pstray | app | install-app | uninstall-app' \

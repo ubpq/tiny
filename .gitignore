@@ -1,5 +1,6 @@
 c/*/*
 !c/*/*.c
+!c/pi/LICENSE
 !c/clock/config.h
 !c/imtools/**
 
