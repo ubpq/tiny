@@ -37,6 +37,9 @@ pst_LDLIBS += $(call module_flags,pst,--libs)
 
 kv_CFLAGS += $(shell $(PKG_CONFIG) --cflags libedit 2>/dev/null)
 kv_LDLIBS += $(if $(call have,libedit),$(shell $(PKG_CONFIG) --libs libedit),-ledit)
+secrec_SOURCES := secrec/secrec.c $(wildcard secrec/src/*.c)
+secrec_CFLAGS += -std=gnu11 -pthread
+secrec_LDLIBS += -lm
 pi_ARCH ?= -march=native
 pi_CFLAGS += -std=c11 -O3 $(pi_ARCH) $(if $(filter-out Windows,$(SYSTEM)),-pthread)
 im_CFLAGS += -std=c11 -Iimtools/im/src

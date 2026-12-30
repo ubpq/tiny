@@ -1,5 +1,11 @@
 c/*/*
 !c/*/*.c
+c/secrec/pi_obf.c
+!c/secrec/LICENSE
+!c/secrec/src/
+!c/secrec/include/
+!c/secrec/test/
+!c/secrec/test.sh
 !c/pi/LICENSE
 !c/clock/config.h
 !c/imtools/**
