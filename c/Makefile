@@ -252,7 +252,7 @@ clock/clock$(EXEEXT): check-clock
 .PHONY: check-pi
 check-pi: pi
 	@p=$$(./pi/pi$(EXEEXT) 50) && test "$$p" = 3.14159265358979323846264338327950288419716939937510
-	./pi/pi$(EXEEXT) 1M --verify > /dev/null
+	@p=$$(./pi/pi$(EXEEXT) 1M --verify --silent && echo ok) && test "$$p" = ok
 
 imtools: im pst pstray
 run-pstray: im pst

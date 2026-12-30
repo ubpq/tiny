@@ -940,8 +940,8 @@ F Z layout(Z n,Z m,Z terms,Z check,int tight){
  if(check){ramanujan=1;tree=(Sum){.b=check,.end=check};Z len=n+5,spare=m>2*CUT&&len-m<=m?1:len;
   Z verify=(len+1-m)+maxz(3*len+spare+1,packed(&tree,depth(check),1));fixed=maxz(fixed,m+1+verify);ramanujan=0;}
  return fixed;}
-F int calculate(Z places,int jobs,u64 bytes,int dry,int verify){if(ckpt)memory(ckpt);
- if(!places){if(tmpdir)memory(tmpdir);return dry?report(0,1,0,0):print_pi(NULL,0);}if(dry&&tmpdir)tmpname(0);
+F int calculate(Z places,int jobs,u64 bytes,int dry,int verify,int silent){if(ckpt)memory(ckpt);
+ if(!places){if(tmpdir)memory(tmpdir);return silent?0:dry?report(0,1,0,0):print_pi(NULL,0);}if(dry&&tmpdir)tmpname(0);
  Z m=(places+8)/9,lim=word_budget(places,bytes),budget=lim;if(!jobs)jobs=workers(places);long cnt=jobs>1?cores():1;
  if(jobs>cnt)jobs=cnt>0?(int)cnt:1;
  u32*data;Z n;for(Z extra=4;;){
@@ -955,30 +955,33 @@ F int calculate(Z places,int jobs,u64 bytes,int dry,int verify){if(ckpt)memory(c
   if(need>budget){fprintf(stderr,"pi: need at least %zu bytes of workspace\n",need*sizeof(u32));return 1;}
   Z maxjobs=direct?1:(budget-fixed-MINTAB)/SLICE;int nt=(int)minz(maxjobs,jobs);
   cap=plan=0;Z tab=direct?0:configure(prec(terms),budget-fixed,nt);Z words=fixed+cap+3*tab;
-  if(dry)return report(places,nt,words,need);
+  if(dry)return silent?0:report(places,nt,words,need);
   data=allocate(words);if(!data){if(words<=need)fail("out of memory");budget=need+(words-need)/2;continue;}
   nt=pool_start(nt);arena=data+fixed;if(tab)tables(nt);int done=pi(data,n,terms,extra,nt);
   if(done&&verify){move(data,data+2*n-m,m);data[m]=3;ramanujan=1;rebase(data+fixed);
    if(!verify_pi(data,m,check,n+4,nt)){pool_stop();release(data);fail("verification failed");}}
   pool_stop();if(done)break;release(data);arena=NULL;budget=lim;extra*=2;}
- Z end=verify?m:2*n;
+ if(!silent){Z end=verify?m:2*n;
 #ifndef _WIN32
- if(tmpdir)(void)ftruncate(scratch_fd,(off_t)end*4);
+  if(tmpdir)(void)ftruncate(scratch_fd,(off_t)end*4);
 #endif
- int result=print_pi(data+end,places);release(data);return result;}
+  print_pi(data+end,places);}
+ release(data);return 0;}
 F int usage(FILE*f){
- fprintf(f,"usage: pi [places] [-j threads] [-m MB] [-d dir] [-c dir] [--verify] [--dry-run]\n"
+ fprintf(f,"usage: pi [places] [-j threads] [-m MB] [-d dir] [-c dir] [-s] [--verify] [--dry-run]\n"
       "Print pi truncated to the requested decimal places (default 100).\n"
       "  -j N       Use up to N threads (1-%d, default auto).\n"
       "  -m N       Limit workspace to N MB (default auto, suffix B for bytes).\n"
       "  -d DIR     Back the workspace with a temporary file in DIR.\n"
       "  -c DIR     Save and resume series checkpoints in DIR.\n"
-      "  --verify   Check all places with Ramanujan's series before printing.\n"
+      "  -s         Suppress digits and dry-run output (also --silent).\n"
+      "  --verify   Check all places with Ramanujan's series.\n"
       "  --dry-run  Show planned threads and workspace without calculating pi.\n"
       "Places and workspace accept K, M, G and T in powers of 1000.\n",MAX_WORKERS);
  return f==stderr||finish_output();}
-int main(int argc,char**argv){u64 places=100,bytes=0;int seen=0,jobs=0,dry=0,verify=0;
+int main(int argc,char**argv){u64 places=100,bytes=0;int seen=0,jobs=0,dry=0,verify=0,silent=0;
  for(int i=1;i<argc;i++){const char*s=argv[i];if(!strcmp(s,"-h")||!strcmp(s,"--help"))return usage(stdout);
+  if((!strcmp(s,"-s")||!strcmp(s,"--silent"))&&!silent){silent=1;continue;}
   if(!strcmp(s,"--verify")&&!verify){verify=1;continue;}if(!strcmp(s,"--dry-run")&&!dry){dry=1;continue;}
   if(*s!='-'){places=parse(s,1);if(seen++||places>SIZE_MAX/(sizeof(Z)==4?4:16))return usage(stderr);continue;}char option=s[1];
   if(!option||!strchr("jmdc",option))return usage(stderr);
@@ -986,4 +989,4 @@ int main(int argc,char**argv){u64 places=100,bytes=0;int seen=0,jobs=0,dry=0,ver
    const char**path=option=='d'?&tmpdir:&ckpt;if(*path)return usage(stderr);*path=s;
   }else if(option=='j'){u64 v=parse(s,1);if(jobs||!v||v>MAX_WORKERS)return usage(stderr);jobs=(int)v;
   }else if(bytes||!(bytes=parse(s,1000000))||bytes==UINT64_MAX)return usage(stderr);}
- return calculate((Z)places,jobs,bytes,dry,verify);}
+ return calculate((Z)places,jobs,bytes,dry,verify,silent);}
