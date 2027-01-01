@@ -1,3 +1,5 @@
+// experimental sota C minifier. kinda works on pretty much all valid K&R -> C23 (no promises)
+// run for usage - malcolm 1/1/27
 #ifdef __APPLE__
 #define _DARWIN_C_SOURCE
 #else
