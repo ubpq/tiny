@@ -37,6 +37,8 @@ pst_LDLIBS += $(call module_flags,pst,--libs)
 
 kv_CFLAGS += $(shell $(PKG_CONFIG) --cflags libedit 2>/dev/null)
 kv_LDLIBS += $(if $(call have,libedit),$(shell $(PKG_CONFIG) --libs libedit),-ledit)
+golfc_CFLAGS += -std=gnu11 -pthread
+golfc_LDLIBS += -lm
 secrec_SOURCES := secrec/secrec.c $(wildcard secrec/src/*.c)
 secrec_CFLAGS += -std=gnu11 -pthread
 secrec_LDLIBS += -lm

@@ -7,6 +7,7 @@ c/secrec/pi_obf.c
 !c/secrec/test/
 !c/secrec/test.sh
 !c/pi/LICENSE
+!c/golfc/LICENSE
 !c/clock/config.h
 !c/imtools/**
 
